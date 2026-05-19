@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oriyomi — I Make Books Impossible to Ignore</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --gold: #c9a84c;
+            --gold-light: #e8d5a3;
+            --dark: #0a0a0a;
+            --darker: #050505;
+            --gray: #1a1a1a;
+            --light: #f0f0f0;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: var(--darker); 
+            color: var(--light); 
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Cinematic Grain Overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 25px; }
+
+        /* Navigation */
+        nav { 
+            background: rgba(5,5,5,0.95); 
+            padding: 20px 0; 
+            position: fixed; 
+            top: 0; 
+            width: 100%; 
+            z-index: 1000;
+            border-bottom: 1px solid rgba(201,168,76,0.2);
+            backdrop-filter: blur(10px);
+        }
+        nav .container { display: flex; justify-content: space-between; align-items: center; }
+        nav .logo { 
+            font-family: 'Cinzel', serif; 
+            font-size: 1.4em; 
+            color: var(--gold); 
+            letter-spacing: 3px;
+        }
+        nav a { 
+            color: var(--light); 
+            text-decoration: none; 
+            margin-left: 30px; 
+            font-weight: 300; 
+            font-size: 0.9em;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+        nav a:hover { color: var(--gold); }
+
+        /* Hero - Cinematic */
+        .hero { 
+            min-height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            position: relative;
+            background: linear-gradient(180deg, var(--darker) 0%, var(--dark) 50%, var(--darker) 100%);
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(201,168,76,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 50%, rgba(201,168,76,0.05) 0%, transparent 50%);
+        }
+
+        .hero-content { 
+            text-align: center; 
+            position: relative; 
+            z-index: 2;
+            padding-top: 80px;
+        }
+
+        .hero-img-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 40px;
+        }
+
+        .hero img { 
+            width: 220px; 
+            height: 220px; 
+            border-radius: 50%; 
+            object-fit: cover;
+            border: 3px solid var(--gold);
+            box-shadow: 0 0 60px rgba(201,168,76,0.3), 0 0 120px rgba(201,168,76,0.1);
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-img-wrapper::before {
+            content: '';
+            position: absolute;
+            top: -10px; left: -10px; right: -10px; bottom: -10px;
+            border-radius: 50%;
+            border: 1px solid rgba(201,168,76,0.3);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+
+        .hero h1 { 
+            font-family: 'Cinzel', serif; 
+            font-size: 3.2em; 
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 50%, var(--gold-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            line-height: 1.2;
+        }
+
+        .hero .tagline {
+            font-size: 1.3em;
+            color: rgba(240,240,240,0.7);
+            max-width: 700px;
+            margin: 0 auto 30px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .hero .sub-tagline {
+            font-size: 1em;
+            color: rgba(201,168,76,0.8);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 20px;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator::after {
+            content: '▼';
+            color: var(--gold);
+            font-size: 1.2em;
+            opacity: 0.6;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-10px); }
+            60% { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        /* Sections */
+        section { padding: 100px 0; position: relative; }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.4em;
+            color: var(--gold);
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .section-header p {
+            color: rgba(240,240,240,0.6);
+            font-size: 1.1em;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .divider {
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 20px auto;
+        }
+
+        /* About / The Problem */
+        #about { background: var(--dark); }
+
+        .problem-card {
+            background: linear-gradient(135deg, rgba(26,26,26,0.8) 0%, rgba(10,10,10,0.9) 100%);
+            border: 1px solid rgba(201,168,76,0.15);
+            border-radius: 4px;
+            padding: 50px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .problem-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+
+        .problem-card p {
+            font-size: 1.15em;
+            line-height: 1.8;
+            color: rgba(240,240,240,0.85);
+            margin-bottom: 20px;
+        }
+
+        .problem-card strong {
+            color: var(--gold-light);
+            font-weight: 600;
+        }
+
+        /* Services */
+        #services { background: var(--darker); }
+
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .service-card {
+            background: linear-gradient(180deg, rgba(26,26,26,0.6) 0%, rgba(10,10,10,0.8) 100%);
+            border: 1px solid rgba(201,168,76,0.1);
+            border-radius: 4px;
+            padding: 40px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .service-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .service-card:hover {
+            border-color: rgba(201,168,76,0.3);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .service-icon {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .service-card h3 {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .service-card p {
+            color: rgba(240,240,240,0.7);
+            line-height: 1.7;
+            font-size: 0.95em;
+        }
+
+        /* Books */
+        #books { background: var(--dark); }
+
+        .book-showcase {
+            display: flex;
+            gap: 50px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .book-visual {
+            flex: 0 0 280px;
+            position: relative;
+        }
+
+        .book-cover {
+            width: 100%;
+            aspect-ratio: 2/3;
+            background: linear-gradient(135deg, #1a1510 0%, #2a2015 50%, #1a1510 100%);
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+            border: 1px solid rgba(201,168,76,0.2);
+            box-shadow: 
+                0 10px 40px rgba(0,0,0,0.5),
+                0 0 60px rgba(201,168,76,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .book-cover::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 40%;
+            background: linear-gradient(180deg, rgba(201,168,76,0.1) 0%, transparent 100%);
+        }
+
+        .book-cover .placeholder-text {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: 1.1em;
+            letter-spacing: 2px;
+            z-index: 2;
+        }
+
+        .book-info { flex: 1; min-width: 300px; }
+
+        .book-info h3 {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        .book-info .problem-statement {
+            background: rgba(201,168,76,0.08);
+            border-left: 3px solid var(--gold);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .book-info .problem-statement strong {
+            color: var(--gold-light);
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .book-info p {
+            color: rgba(240,240,240,0.75);
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--gold) 0%, #a08030 100%);
+            color: var(--dark);
+            padding: 15px 40px;
+            text-decoration: none;
+            border-radius: 2px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .cta-button:hover {
+            box-shadow: 0 0 30px rgba(201,168,76,0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Trailer Section */
+        .trailer-section {
+            margin-top: 60px;
+            background: linear-gradient(180deg, rgba(10,10,10,0.9) 0%, rgba(5,5,5,1) 100%);
+            border: 1px solid rgba(201,168,76,0.15);
+            border-radius: 4px;
+            padding: 50px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .trailer-section::before {
+            content: '▶';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 8em;
+            color: rgba(201,168,76,0.03);
+            pointer-events: none;
+        }
+
+        .trailer-section h3 {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .trailer-section p {
+            color: rgba(240,240,240,0.6);
+            margin-bottom: 30px;
+        }
+
+        .trailer-placeholder {
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+            border: 2px dashed rgba(201,168,76,0.2);
+            border-radius: 4px;
+            padding: 80px 40px;
+            position: relative;
+        }
+
+        .trailer-placeholder .play-icon {
+            width: 80px;
+            height: 80px;
+            border: 2px solid var(--gold);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .trailer-placeholder .play-icon:hover {
+            background: rgba(201,168,76,0.1);
+            box-shadow: 0 0 30px rgba(201,168,76,0.2);
+        }
+
+        .trailer-placeholder .play-icon::after {
+            content: '▶';
+            color: var(--gold);
+            font-size: 1.5em;
+            margin-left: 5px;
+        }
+
+        .trailer-placeholder p {
+            color: rgba(240,240,240,0.5);
+            font-size: 0.9em;
+        }
+
+        .trailer-placeholder a {
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(201,168,76,0.3);
+            padding-bottom: 2px;
+            transition: all 0.3s;
+        }
+
+        .trailer-placeholder a:hover {
+            border-bottom-color: var(--gold);
+        }
+
+        /* Blog */
+        #blog { background: var(--darker); }
+
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .blog-card {
+            background: linear-gradient(180deg, rgba(26,26,26,0.5) 0%, rgba(10,10,10,0.7) 100%);
+            border: 1px solid rgba(201,168,76,0.08);
+            border-radius: 4px;
+            padding: 35px;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .blog-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            transform: scaleX(0);
+            transition: transform 0.4s;
+        }
+
+        .blog-card:hover::after {
+            transform: scaleX(1);
+        }
+
+        .blog-card:hover {
+            border-color: rgba(201,168,76,0.2);
+            transform: translateY(-3px);
+        }
+
+        .blog-card .date {
+            color: var(--gold);
+            font-size: 0.8em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            opacity: 0.7;
+        }
+
+        .blog-card h3 {
+            font-family: 'Cinzel', serif;
+            color: var(--light);
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .blog-card p {
+            color: rgba(240,240,240,0.6);
+            font-size: 0.95em;
+            line-height: 1.7;
+        }
+
+        /* Contact */
+        #contact { background: var(--dark); }
+
+        .contact-card {
+            background: linear-gradient(135deg, rgba(26,26,26,0.6) 0%, rgba(10,10,10,0.8) 100%);
+            border: 1px solid rgba(201,168,76,0.15);
+            border-radius: 4px;
+            padding: 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+
+        .contact-card > * { position: relative; z-index: 2; }
+
+        .contact-card h3 {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .contact-card > p {
+            color: rgba(240,240,240,0.6);
+            font-size: 1.1em;
+            margin-bottom: 40px;
+        }
+
+        .contact-methods {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            flex-wrap: wrap;
+        }
+
+        .contact-method {
+            text-align: center;
+        }
+
+        .contact-method .icon {
+            font-size: 2em;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .contact-method a {
+            color: var(--gold-light);
+            text-decoration: none;
+            font-size: 1.1em;
+            font-weight: 500;
+            transition: color 0.3s;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .contact-method a:hover {
+            color: var(--gold);
+        }
+
+        .contact-method .label {
+            color: rgba(240,240,240,0.4);
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 8px;
+        }
+
+        /* Footer */
+        footer { 
+            background: var(--darker); 
+            text-align: center; 
+            padding: 40px 0;
+            border-top: 1px solid rgba(201,168,76,0.1);
+        }
+
+        footer p {
+            color: rgba(240,240,240,0.4);
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+
+        footer .brand {
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2em; }
+            .hero .tagline { font-size: 1em; }
+            nav a { margin-left: 15px; font-size: 0.8em; }
+            .book-showcase { flex-direction: column; }
+            .book-visual { flex: 1; width: 100%; max-width: 280px; margin: 0 auto; }
+            .contact-methods { flex-direction: column; gap: 30px; }
+            .problem-card, .contact-card { padding: 30px; }
+            section { padding: 60px 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="container">
+            <div class="logo">ORIYOMI</div>
+            <div>
+                <a href="#about">The Problem</a>
+                <a href="#services">Solutions</a>
+                <a href="#books">Books</a>
+                <a href="#blog">Insights</a>
+                <a href="#contact">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-img-wrapper">
+                <img src="oriyomi-photo.jpg" alt="Oriyomi">
+            </div>
+            <h1>I Make Books<br>Impossible to Ignore</h1>
+            <p class="tagline">I transform your book into a cinematic trailer that captures attention in seconds, builds suspense, and compels people to buy. Every frame is intentional.</p>
+            <p class="sub-tagline">Problem Solver • Story Architect • Visual Strategist</p>
+        </div>
+        <div class="scroll-indicator"></div>
+    </section>
+
+    <!-- The Problem -->
+    <section id="about">
+        <div class="container">
+            <div class="section-header">
+                <h2>The Real Problem</h2>
+                <div class="divider"></div>
+                <p>Why most books die in silence — and what changes everything</p>
+            </div>
+            <div class="problem-card">
+                <p><strong>Your book is invisible.</strong> Not because it isn't good. Not because you didn't work hard. But because in a world drowning in content, <em>attention is the only currency that matters</em> — and nobody taught you how to earn it.</p>
+                <p>You wrote something worth reading. But the market doesn't reward quality alone. It rewards <strong>perception</strong>. It rewards the author who can make a stranger stop scrolling, feel something, and reach for their wallet in under 60 seconds.</p>
+                <p>That's the problem I solve. I don't sell trailers. I engineer <strong>attention mechanisms</strong> — cinematic experiences that make your book impossible to scroll past, impossible to forget, and impossible to resist.</p>
+                <p>Every frame I create is intentional. Every cut builds suspense. Every second earns the next. Because in the attention economy, there are no second chances — only first impressions that either land or don't.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solutions -->
+    <section id="services">
+        <div class="container">
+            <div class="section-header">
+                <h2>How I Solve It</h2>
+                <div class="divider"></div>
+                <p>Three pillars. One mission. Zero fluff.</p>
+            </div>
+            <div class="service-grid">
+                <div class="service-card">
+                    <span class="service-icon">🎬</span>
+                    <h3>Cinematic Book Trailers</h3>
+                    <p>Not slideshows with music. Full cinematic productions that treat your book like a Hollywood premiere. Motion, emotion, and narrative tension designed to stop the scroll and start the sale.</p>
+                </div>
+                <div class="service-card">
+                    <span class="service-icon">📖</span>
+                    <h3>Visual Story Architecture</h3>
+                    <p>I deconstruct your narrative into its most visually arresting moments — then rebuild them into a sequence that creates anticipation, emotional investment, and an irresistible call to action.</p>
+                </div>
+                <div class="service-card">
+                    <span class="service-icon">🎯</span>
+                    <h3>Attention Engineering</h3>
+                    <p>Every second is optimized for retention. Hook structure, pacing psychology, color theory, and sound design — all working together to make your book the one they remember at 2 AM.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Books -->
+    <section id="books">
+        <div class="container">
+            <div class="section-header">
+                <h2>Books That Demand Attention</h2>
+                <div class="divider"></div>
+                <p>Written to solve real problems. Marketed to reach real people.</p>
+            </div>
+
+            <div class="book-showcase">
+                <div class="book-visual">
+                    <div class="book-cover">
+                        <span class="placeholder-text">YOUR BOOK<br>COVER<br>HERE</span>
+                    </div>
+                </div>
+                <div class="book-info">
+                    <h3>The Invisible Author</h3>
+                    <div class="problem-statement">
+                        <strong>The Problem</strong>
+                        You wrote a book. Now what? Most authors spend months (or years) creating something meaningful, then release it into the void and watch it disappear. The writing was the easy part. Getting noticed is the war nobody prepared you for.
+                    </div>
+                    <p>This book is the field manual I wish existed when I started. It strips away the marketing mythology and gives you the raw, practical system for making your book impossible to ignore — without a massive budget, without a publishing deal, and without selling your soul to the algorithm.</p>
+                    <p>Inside: the psychology of attention, the anatomy of a viral book trailer, the exact framework I use to turn unknown books into must-read sensations, and the truth about what actually makes readers buy in 2026.</p>
+                    <a href="#contact" class="cta-button">Get the Book</a>
+                </div>
+            </div>
+
+            <!-- Trailer -->
+            <div class="trailer-section">
+                <h3>See the Problem. See the Solution.</h3>
+                <p>The trailer for <em>The Invisible Author</em> — a taste of what your book could become.</p>
+                <div class="trailer-placeholder">
+                    <div class="play-icon"></div>
+                    <p>Your cinematic book trailer will appear here</p>
+                    <p style="margin-top: 15px;"><a href="https://youtube.com" target="_blank">Upload to YouTube and paste the link</a></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Blog -->
+    <section id="blog">
+        <div class="container">
+            <div class="section-header">
+                <h2>Problem-Solving Insights</h2>
+                <div class="divider"></div>
+                <p>Raw thinking on attention, storytelling, and making things that matter</p>
+            </div>
+            <div class="blog-grid">
+                <div class="blog-card">
+                    <div class="date">May 19, 2026</div>
+                    <h3>Why Your Book Trailer Is Failing (And the 3-Second Rule That Fixes It)</h3>
+                    <p>Most book trailers die in the first three seconds. Here's the neuroscience of attention capture and the exact opening framework that turns scrollers into watchers.</p>
+                </div>
+                <div class="blog-card">
+                    <div class="date">May 12, 2026</div>
+                    <h3>The Suspense Architecture: How to Build Tension in 60 Seconds</h3>
+                    <p>Cinematic trailers aren't random clips strung together. They're engineered emotional journeys. I break down the pacing formula that makes viewers hold their breath — then reach for their wallets.</p>
+                </div>
+                <div class="blog-card">
+                    <div class="date">May 5, 2026</div>
+                    <h3>Stop Marketing Your Book. Start Engineering Desire.</h3>
+                    <p>Marketing asks for attention. Desire engineering commands it. The shift that separates forgotten authors from the ones who build audiences that wait for their next release.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+        <div class="container">
+            <div class="contact-card">
+                <h3>Let's Make Something Unignorable</h3>
+                <p>Got a book that deserves to be seen? Let's talk about turning it into a cinematic experience.</p>
+                <div class="contact-methods">
+                    <div class="contact-method">
+                        <span class="icon">✉️</span>
+                        <a href="mailto:Apitopress@gmail.com">Apitopress@gmail.com</a>
+                        <div class="label">Email</div>
+                    </div>
+                    <div class="contact-method">
+                        <span class="icon">💬</span>
+                        <a href="https://wa.me/2347085763053" target="_blank">+234 708 576 3053</a>
+                        <div class="label">WhatsApp</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>© 2026 <span class="brand">ORIYOMI</span>. Built to solve problems, not sell services.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
